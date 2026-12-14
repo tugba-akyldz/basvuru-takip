@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Başvuru Takip</title>
+  <meta name="description" content="İş başvurularını tek yerden takip et: durum, mülakat tarihi, kullanılan CV ve istatistikler.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div>
+        <h1>Başvuru Takip</h1>
+        <p class="sub">İş başvurularını tek yerden takip et. Veriler yalnızca bu cihazdaki tarayıcında saklanır.</p>
+      </div>
+      <div class="actions">
+        <button id="btn-new" class="btn primary" type="button">+ Yeni başvuru</button>
+        <button id="btn-export" class="btn" type="button">Dışa aktar</button>
+        <button id="btn-import" class="btn" type="button">İçe aktar</button>
+        <button id="btn-theme" class="btn" type="button" aria-label="Açık veya koyu temaya geç">Tema</button>
+        <input id="file-import" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="stats" class="stats" aria-label="Özet"></section>
+
+    <section class="panels">
+      <div class="panel">
+        <h2>Yaklaşan mülakatlar</h2>
+        <ul id="upcoming" class="mini"></ul>
+      </div>
+      <div class="panel">
+        <h2>Takip et <span class="hint">(7+ gündür cevap yok)</span></h2>
+        <ul id="followup" class="mini"></ul>
+      </div>
+      <div class="panel">
+        <h2>Durumlara göre</h2>
+        <div id="chart-status" class="bars"></div>
+      </div>
+      <div class="panel">
+        <h2>Kaynağa göre</h2>
+        <div id="chart-source" class="bars"></div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filtreler">
+      <input id="q" type="search" placeholder="Şirket, pozisyon veya not ara…" aria-label="Ara">
+      <select id="f-status" aria-label="Duruma göre filtrele"></select>
+      <select id="f-source" aria-label="Kaynağa göre filtrele"></select>
+      <select id="f-sort" aria-label="Sırala">
+        <option value="date-desc">En yeni başvuru</option>
+        <option value="date-asc">En eski başvuru</option>
+        <option value="company">Şirket (A–Z)</option>
+        <option value="interview">Mülakat tarihi</option>
+      </select>
+    </section>
+
+    <section id="list" class="list" aria-live="polite"></section>
+
+    <div id="empty" class="empty" hidden>
+      <p><strong>Henüz başvuru yok.</strong></p>
+      <p>İlk başvurunu eklemek için “+ Yeni başvuru”ya bas ya da örnek verilerle uygulamayı dene.</p>
+      <button id="btn-demo" class="btn" type="button">Örnek veri yükle</button>
+    </div>
+  </main>
+
+  <dialog id="dlg">
+    <form id="form" method="dialog" novalidate>
+      <h2 id="dlg-title">Yeni başvuru</h2>
+      <div class="grid">
+        <label>Şirket / Banka *
+          <input id="f-company" required maxlength="120" autocomplete="off">
+        </label>
+        <label>Pozisyon *
+          <input id="f-position" required maxlength="120" autocomplete="off">
+        </label>
+        <label>Kaynak
+          <select id="f-src"></select>
+        </label>
+        <label>Başvuru tarihi
+          <input id="f-date" type="date">
+        </label>
+        <label>Durum
+          <select id="f-stat"></select>
+        </label>
+        <label>Kullanılan CV
+          <input id="f-cv" maxlength="80" placeholder="Örn. Tuğba Akyıldız CV Son.pdf">
+        </label>
+        <label>Mülakat tarihi ve saati
+          <input id="f-interview" type="datetime-local">
+        </label>
+        <label>Telefon / kişi
+          <input id="f-contact" maxlength="120" placeholder="Arayan numara, İK yetkilisi…">
+        </label>
+        <label class="full">İlan linki
+          <input id="f-link" type="url" maxlength="500" placeholder="https://…">
+        </label>
+        <label class="full">Not
+          <textarea id="f-notes" rows="3" maxlength="1000" placeholder="Mülakatta sorulanlar, maaş beklentisi, yapılacaklar…"></textarea>
+        </label>
+      </div>
+      <p id="form-err" class="err" role="alert" hidden></p>
+      <div class="dlg-actions">
+        <button id="btn-delete" class="btn danger" type="button" hidden>Sil</button>
+        <span class="grow"></span>
+        <button id="btn-cancel" class="btn" type="button">Vazgeç</button>
+        <button id="btn-save" class="btn primary" type="submit">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <footer class="wrap foot">Veriler sunucuya gönderilmez. Tarayıcı verilerini silersen kayıtlar da silinir; düzenli olarak “Dışa aktar” ile yedek al.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
