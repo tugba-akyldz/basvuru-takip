@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Başvuru Takip</title>
+  <meta name="claude:search" content="Job application tracker in Turkish. Add applications with company, position, source, status, CV used and interview date; see counts, response rate, upcoming interviews and follow-up reminders. Clean card layout with light and dark themes, similar to a simple Kanban or spreadsheet tracker.">
   <meta name="description" content="İş başvurularını tek yerden takip et: durum, mülakat tarihi, kullanılan CV ve istatistikler.">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -110,6 +111,18 @@
         <button id="btn-save" class="btn primary" type="submit">Kaydet</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="dlg-export">
+    <h2>Yedek (dışa aktar)</h2>
+    <p class="sub">Bu metni kopyalayıp bir yere (not, e-posta) kaydet ya da dosya olarak indir. Sonra “İçe aktar” ile geri yükleyebilirsin.</p>
+    <textarea id="export-text" rows="8" readonly aria-label="Yedek verisi"></textarea>
+    <div class="dlg-actions">
+      <span class="grow"></span>
+      <button id="btn-copy" class="btn" type="button">Kopyala</button>
+      <button id="btn-download" class="btn" type="button">Dosya olarak indir</button>
+      <button id="btn-export-close" class="btn primary" type="button">Kapat</button>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

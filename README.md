@@ -13,7 +13,7 @@
 - "Takip et" uyarısı: 7 günden uzun süredir cevap gelmeyen başvurular
 - Duruma ve kaynağa göre dağılım grafikleri
 - Arama, duruma/kaynağa göre filtre, sıralama
-- JSON olarak dışa/içe aktarma (yedek almak için)
+- Yedekleme: kopyalanabilir metin veya .json dosyası olarak dışa aktarma, dosyadan içe aktarma
 - Açık/koyu tema, telefonda da çalışır
 
 ## Dönüş oranı nasıl hesaplanıyor?

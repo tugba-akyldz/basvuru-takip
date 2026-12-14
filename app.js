@@ -254,6 +254,8 @@ function openDialog(id) {
   const a = id ? apps.find((x) => x.id === id) : null;
   $("dlg-title").textContent = a ? "Başvuruyu düzenle" : "Yeni başvuru";
   $("btn-delete").hidden = !a;
+  $("btn-delete").textContent = "Sil";
+  delete $("btn-delete").dataset.armed;
   $("form-err").hidden = true;
   $("f-company").value = a ? a.company : "";
   $("f-position").value = a ? a.position : "";
@@ -307,7 +309,12 @@ $("btn-cancel").addEventListener("click", closeDialog);
 $("btn-delete").addEventListener("click", () => {
   const a = apps.find((x) => x.id === editingId);
   if (!a) return;
-  if (!confirm(`“${a.company} – ${a.position}” silinsin mi? Bu işlem geri alınamaz.`)) return;
+  const btn = $("btn-delete");
+  if (!btn.dataset.armed) {
+    btn.dataset.armed = "1";
+    btn.textContent = "Emin misin? Geri alınamaz";
+    return;
+  }
   apps = apps.filter((x) => x.id !== editingId);
   save();
   closeDialog();
@@ -316,9 +323,26 @@ $("btn-delete").addEventListener("click", () => {
 });
 
 /* ---------- dışa / içe aktar ---------- */
+const dlgExport = $("dlg-export");
 $("btn-export").addEventListener("click", () => {
   if (!apps.length) return toast("Dışa aktarılacak kayıt yok.");
-  const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
+  $("export-text").value = JSON.stringify(apps, null, 2);
+  if (typeof dlgExport.showModal === "function") dlgExport.showModal(); else dlgExport.setAttribute("open", "");
+});
+$("btn-export-close").addEventListener("click", () => (typeof dlgExport.close === "function" ? dlgExport.close() : dlgExport.removeAttribute("open")));
+$("btn-copy").addEventListener("click", async () => {
+  const ta = $("export-text");
+  try {
+    await navigator.clipboard.writeText(ta.value);
+    toast("Kopyalandı.");
+  } catch (e) {
+    ta.focus();
+    ta.select();
+    toast("Metin seçildi; Ctrl+C / Cmd+C ile kopyala.");
+  }
+});
+$("btn-download").addEventListener("click", () => {
+  const blob = new Blob([$("export-text").value], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = el("a", { href: url, download: `basvurular-${today()}.json` });
   document.body.append(a);
