@@ -59,7 +59,7 @@
       </select>
     </section>
 
-    <section id="list" class="list" aria-live="polite"></section>
+    <section id="list" class="list" tabindex="-1" aria-label="Başvurular" aria-live="polite"></section>
 
     <div id="empty" class="empty" hidden>
       <p><strong>Henüz başvuru yok.</strong></p>
@@ -68,7 +68,7 @@
     </div>
   </main>
 
-  <dialog id="dlg">
+  <dialog id="dlg" aria-labelledby="dlg-title">
     <form id="form" method="dialog" novalidate>
       <h2 id="dlg-title">Yeni başvuru</h2>
       <div class="grid">
@@ -113,8 +113,8 @@
     </form>
   </dialog>
 
-  <dialog id="dlg-export">
-    <h2>Yedek (dışa aktar)</h2>
+  <dialog id="dlg-export" aria-labelledby="dlg-export-title">
+    <h2 id="dlg-export-title">Yedek (dışa aktar)</h2>
     <p class="sub">Bu metni kopyalayıp bir yere (not, e-posta) kaydet ya da dosya olarak indir. Sonra “İçe aktar” ile geri yükleyebilirsin.</p>
     <textarea id="export-text" rows="8" readonly aria-label="Yedek verisi"></textarea>
     <div class="dlg-actions">

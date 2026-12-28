@@ -112,9 +112,19 @@ function fillSelect(sel, options, withAll, allLabel) {
 
 /* ---------- görünüm ---------- */
 function render() {
+  const active = document.activeElement;
+  const key = active && active.dataset ? active.dataset.focusKey : "";
   renderStats();
   renderPanels();
   renderList();
+  if (key) restoreFocus(key);
+}
+
+/* Liste yeniden çizilince odaktaki düğme silinir; klavye kullanıcısı yerini kaybetmesin.
+   Kayıt artık görünmüyorsa (silindi, filtre dışında kaldı) odak listeye verilir. */
+function restoreFocus(key) {
+  const target = [...document.querySelectorAll("[data-focus-key]")].find((n) => n.dataset.focusKey === key);
+  (target || $("list")).focus({ preventScroll: true });
 }
 
 function renderStats() {
@@ -149,7 +159,7 @@ function renderPanels() {
   if (!upcoming.length) ul.append(el("li", { class: "none", text: "Planlı mülakat yok." }));
   for (const a of upcoming) {
     ul.append(el("li", null,
-      el("button", { type: "button", text: a.company + " – " + a.position, onclick: () => openDialog(a.id) }),
+      el("button", { type: "button", "data-focus-key": "upcoming:" + a.id, text: a.company + " – " + a.position, onclick: () => openDialog(a.id) }),
       el("span", { class: "meta", text: fmtDateTime(a.interview) })));
   }
 
@@ -162,7 +172,7 @@ function renderPanels() {
   if (!follow.length) fl.append(el("li", { class: "none", text: "Şimdilik takip edilecek başvuru yok." }));
   for (const a of follow) {
     fl.append(el("li", null,
-      el("button", { type: "button", text: a.company + " – " + a.position, onclick: () => openDialog(a.id) }),
+      el("button", { type: "button", "data-focus-key": "followup:" + a.id, text: a.company + " – " + a.position, onclick: () => openDialog(a.id) }),
       el("span", { class: "meta", text: daysSince(a.date) + " gündür cevap yok" })));
   }
 
@@ -217,7 +227,7 @@ function renderList() {
 
 function card(a) {
   const st = statusOf(a.status);
-  const sel = el("select", { "aria-label": a.company + " durumu", onchange: (e) => setStatus(a.id, e.target.value) });
+  const sel = el("select", { "aria-label": a.company + " – " + a.position + " durumu", "data-focus-key": "status:" + a.id, onchange: (e) => setStatus(a.id, e.target.value) });
   fillSelect(sel, STATUSES.map((s) => ({ value: s.id, label: s.label })));
   sel.value = a.status;
 
@@ -230,9 +240,16 @@ function card(a) {
   if (a.link) meta.append(el("a", { href: a.link, target: "_blank", rel: "noopener noreferrer", text: "İlan" }));
   if (a.status === "applied" && daysSince(a.date) >= FOLLOWUP_DAYS) meta.append(el("span", { class: "tag warn", text: "Takip et" }));
 
+  const edit = el("button", {
+    class: "link-btn", type: "button", text: "Düzenle",
+    "aria-label": "Düzenle: " + a.company + " – " + a.position,
+    "data-focus-key": "edit:" + a.id,
+    onclick: () => openDialog(a.id),
+  });
+
   const node = el("article", { class: "item" },
     el("div", null, el("h3", { text: a.company }), el("div", { class: "pos", text: a.position })),
-    el("div", { class: "side" }, sel, el("button", { class: "link-btn", type: "button", text: "Düzenle", onclick: () => openDialog(a.id) })),
+    el("div", { class: "side" }, sel, edit),
     meta);
   if (a.notes) node.append(el("div", { class: "note", text: a.notes }));
   node.style.setProperty("--c", st.color);
@@ -256,7 +273,7 @@ function openDialog(id) {
   $("btn-delete").hidden = !a;
   $("btn-delete").textContent = "Sil";
   delete $("btn-delete").dataset.armed;
-  $("form-err").hidden = true;
+  clearErr();
   $("f-company").value = a ? a.company : "";
   $("f-position").value = a ? a.position : "";
   $("f-src").value = a ? a.source : "Kariyer.net";
@@ -273,19 +290,30 @@ function openDialog(id) {
 function closeDialog() {
   if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
 }
-function showErr(msg) {
+function clearErr() {
+  $("form-err").hidden = true;
+  for (const id of ["f-company", "f-position", "f-link"]) {
+    $(id).removeAttribute("aria-invalid");
+    $(id).removeAttribute("aria-describedby");
+  }
+}
+function showErr(msg, field) {
   const e = $("form-err");
   e.textContent = msg;
   e.hidden = false;
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", "form-err");
+  field.focus();
 }
 
 $("form").addEventListener("submit", (ev) => {
   ev.preventDefault();
+  clearErr();
   const company = $("f-company").value.trim();
   const position = $("f-position").value.trim();
-  if (!company || !position) return showErr("Şirket ve pozisyon alanları zorunlu.");
+  if (!company || !position) return showErr("Şirket ve pozisyon alanları zorunlu.", company ? $("f-position") : $("f-company"));
   const linkRaw = $("f-link").value.trim();
-  if (linkRaw && !safeUrl(linkRaw)) return showErr("İlan linki http:// veya https:// ile başlamalı.");
+  if (linkRaw && !safeUrl(linkRaw)) return showErr("İlan linki http:// veya https:// ile başlamalı.", $("f-link"));
   const rec = clean({
     id: editingId || newId(),
     company, position,
